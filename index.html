@@ -108,6 +108,35 @@
           <div class="session-note" id="session-note">No accounts needed. The host shares a link; friends send one short reply code.</div>
         </section>
 
+        <section class="panel character-panel">
+          <div class="panel-heading compact">
+            <div><p class="eyebrow">YOUR ADVENTURER</p><h2>Level <span id="player-level">—</span></h2></div>
+            <span class="point-badge"><b id="attribute-points">0</b> POINTS</span>
+          </div>
+          <div class="xp-heading"><span>Experience</span><span id="experience-label">— / —</span></div>
+          <div class="xp-track" id="experience-track" role="progressbar" aria-label="Experience progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="xp-fill" id="experience-fill"></div>
+          </div>
+          <div class="attribute-list">
+            <div class="attribute-row">
+              <div><b>Might</b><small>+1 attack damage per point</small></div>
+              <strong id="might-value">1</strong>
+              <button class="attribute-button" type="button" data-attribute="might" aria-label="Spend a point on Might" disabled>+</button>
+            </div>
+            <div class="attribute-row">
+              <div><b>Vitality</b><small>+2 max health per point</small></div>
+              <strong id="vitality-value">1</strong>
+              <button class="attribute-button" type="button" data-attribute="vitality" aria-label="Spend a point on Vitality" disabled>+</button>
+            </div>
+            <div class="attribute-row">
+              <div><b>Agility</b><small>+10% dodge chance per point, max 50%</small></div>
+              <strong id="agility-value">1</strong>
+              <button class="attribute-button" type="button" data-attribute="agility" aria-label="Spend a point on Agility" disabled>+</button>
+            </div>
+          </div>
+          <p class="attribute-note" id="attribute-note">Defeat monsters to earn experience and level up.</p>
+        </section>
+
         <section class="panel party-panel">
           <div class="panel-heading compact">
             <div><p class="eyebrow">IN THE DUNGEON</p><h2>Party <span id="party-count">0</span></h2></div>

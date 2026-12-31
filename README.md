@@ -7,6 +7,7 @@ Dungeon Together is a small, browser-based cooperative dungeon RPG. Explore a pr
 - 40 × 40 tile dungeon with a camera centered on your character
 - Three enemy types: moss slimes, bone walkers, and gloom wraiths
 - Real-time play with synchronized 200 ms game ticks
+- Earn experience, level up, and improve player attributes
 - Host-authoritative game simulation shared over WebRTC data channels
 - Hideable right-side menus for a wider game view
 - No build step, dependencies, accounts, or application server
@@ -38,6 +39,14 @@ Each player needs a separate invite. The invite/reply exchange is manual WebRTC 
 | **Space** | Attack an adjacent monster |
 | **Hide menu / Show menu** button | Toggle the right-side panels |
 
+## Experience and attributes
+
+The player who lands the finishing blow earns experience: slimes give 10 XP, bone walkers 15 XP, and wraiths 20 XP. Level 2 requires 100 XP; each later level requires 50 more than the previous one. Every level grants one attribute point, which can be spent in the **Your Adventurer** panel:
+
+- **Might**: +1 damage per point
+- **Vitality**: +2 maximum health per point, and restores 2 health when increased
+- **Agility**: +10% chance to dodge monster attacks per point, up to 50%
+
 ## How multiplayer works
 
-The host's browser owns the game state and advances the world every 200 ms. Guests send their actions to the host, and the host broadcasts the authoritative state to all connected players. Monster movement, combat, and player movement are resolved by the host, keeping the party synchronized.
+The host's browser owns the game state and advances the world every 200 ms. Guests send their actions and attribute upgrades to the host, and the host broadcasts the authoritative state to all connected players. Monster movement, combat, experience, levels, and attributes are resolved by the host, keeping the party synchronized.

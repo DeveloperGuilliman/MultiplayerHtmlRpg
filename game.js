@@ -5,10 +5,11 @@
   const TICK_MS = 200;
   const TILE_SIZE = 32;
   const MAX_HEALTH = 5;
+  const ATTRIBUTE_KEYS = ["might", "vitality", "agility"];
   const MONSTERS = {
-    slime: { name: "Moss slime", hp: 2, damage: 1, color: "#9bc866", range: 7, step: 2 },
-    skeleton: { name: "Bone walker", hp: 3, damage: 1, color: "#ddd5b9", range: 9, step: 1 },
-    wraith: { name: "Gloom wraith", hp: 2, damage: 2, color: "#b5a0e8", range: 11, step: 1 }
+    slime: { name: "Moss slime", hp: 2, damage: 1, xp: 10, color: "#9bc866", range: 7, step: 2 },
+    skeleton: { name: "Bone walker", hp: 3, damage: 1, xp: 15, color: "#ddd5b9", range: 9, step: 1 },
+    wraith: { name: "Gloom wraith", hp: 2, damage: 2, xp: 20, color: "#b5a0e8", range: 11, step: 1 }
   };
   const COLORS = ["#b4e17c", "#e3bd72", "#8bc4e7", "#d5a5df", "#e78f82", "#86d3b2"];
   const canvas = document.querySelector("#game");
@@ -94,7 +95,11 @@
       y: first.cy,
       hp: MAX_HEALTH,
       color: COLORS[0],
-      host: true
+      host: true,
+      level: 1,
+      experience: 0,
+      attributePoints: 0,
+      attributes: { might: 1, vitality: 1, agility: 1 }
     }];
     const used = new Set([`${first.cx},${first.cy}`]);
     const monsters = [];
@@ -139,6 +144,18 @@
     return game?.players.find((player) => player.id === id);
   }
 
+  function attributeValue(player, attribute) {
+    return player.attributes?.[attribute] || 1;
+  }
+
+  function maxHealth(player) {
+    return MAX_HEALTH + (attributeValue(player, "vitality") - 1) * 2;
+  }
+
+  function experienceForNextLevel(level) {
+    return 100 + (level - 1) * 50;
+  }
+
   function occupied(x, y, exceptId) {
     return game.players.some((player) => player.id !== exceptId && player.x === x && player.y === y);
   }
@@ -176,12 +193,59 @@
         .sort((a, b) => (Math.abs(a.x - player.x) + Math.abs(a.y - player.y)) -
           (Math.abs(b.x - player.x) + Math.abs(b.y - player.y)))[0];
       if (!target) return;
-      target.hp -= 1;
+      target.hp -= attributeValue(player, "might");
       if (target.hp <= 0) {
         game.monsters = game.monsters.filter((monster) => monster.id !== target.id);
-        showToast(`${MONSTERS[target.kind].name} defeated`);
+        awardExperience(player, MONSTERS[target.kind].xp, MONSTERS[target.kind].name);
       } else {
         showToast(`${MONSTERS[target.kind].name} hit`);
+      }
+    }
+  }
+
+  function awardExperience(player, amount, monsterName) {
+    player.experience += amount;
+    let levelsGained = 0;
+    while (player.experience >= experienceForNextLevel(player.level)) {
+      player.experience -= experienceForNextLevel(player.level);
+      player.level += 1;
+      player.attributePoints += 1;
+      levelsGained += 1;
+    }
+    if (levelsGained) {
+      const points = levelsGained === 1 ? "attribute point" : "attribute points";
+      showToast(`${monsterName} defeated · Level ${player.level}! +${levelsGained} ${points}`);
+    } else {
+      showToast(`${monsterName} defeated · +${amount} XP`);
+    }
+  }
+
+  function assignAttribute(playerId, attribute) {
+    const player = playerById(playerId);
+    if (!player || !ATTRIBUTE_KEYS.includes(attribute) || player.attributePoints < 1) return false;
+    player.attributes ||= { might: 1, vitality: 1, agility: 1 };
+    player.attributes[attribute] = attributeValue(player, attribute) + 1;
+    player.attributePoints -= 1;
+    if (attribute === "vitality") {
+      player.hp = Math.min(maxHealth(player), player.hp + 2);
+    }
+    showToast(`${player.name}'s ${attribute} increased`);
+    return true;
+  }
+
+  function requestAttribute(attribute) {
+    if (!ATTRIBUTE_KEYS.includes(attribute) || !localPlayerId) return;
+    if (isHost) {
+      if (assignAttribute(localPlayerId, attribute)) {
+        render();
+        broadcast({ type: "state", state: game });
+      }
+      return;
+    }
+    for (const peer of peers.values()) {
+      if (peer.channel?.readyState === "open" && peer.role === "guest") {
+        peer.channel.send(JSON.stringify({ type: "allocate", attribute }));
+        return;
       }
     }
   }
@@ -196,7 +260,7 @@
     moveMonsters();
     for (const player of game.players) {
       if (player.hp <= 0) {
-        player.hp = MAX_HEALTH;
+        player.hp = maxHealth(player);
         const spawn = findSpawn();
         player.x = spawn.x;
         player.y = spawn.y;
@@ -218,6 +282,11 @@
       if (!target) continue;
       const distance = Math.abs(target.x - monster.x) + Math.abs(target.y - monster.y);
       if (distance <= 1) {
+        const dodgeChance = Math.min(0.5, (attributeValue(target, "agility") - 1) * 0.1);
+        if (Math.random() < dodgeChance) {
+          showToast(`${target.name} dodged the ${stats.name}'s attack`);
+          continue;
+        }
         target.hp = Math.max(0, target.hp - stats.damage);
         continue;
       }
@@ -652,10 +721,11 @@
 
   function renderHud() {
     const me = playerById(localPlayerId);
+    const health = me ? maxHealth(me) : MAX_HEALTH;
     byId("tick-count").textContent = String(game?.tick || 0).padStart(4, "0");
-    byId("health-value").textContent = me ? `${me.hp} / ${MAX_HEALTH}` : "— / —";
-    byId("health-fill").style.width = me ? `${(me.hp / MAX_HEALTH) * 100}%` : "0";
-    byId("health-fill").style.background = me && me.hp <= 2 ? "#e78f82" : "";
+    byId("health-value").textContent = me ? `${me.hp} / ${health}` : "— / —";
+    byId("health-fill").style.width = me ? `${(me.hp / health) * 100}%` : "0";
+    byId("health-fill").style.background = me && me.hp / health <= 0.4 ? "#e78f82" : "";
     byId("enemy-count").textContent = game ? String(game.monsters.length) : "—";
     for (const kind of Object.keys(MONSTERS)) {
       byId(`${kind}-count`).textContent = game ? String(game.monsters.filter((monster) => monster.kind === kind).length) : "0";
@@ -666,8 +736,34 @@
       `<span class="party-avatar" title="${escapeHtml(player.name)}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span>`
     ).join("");
     byId("party-members").innerHTML = players.length ? players.map((player) =>
-      `<div class="party-member"><span class="member-avatar">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><span class="member-info"><b>${escapeHtml(player.name)}${player.id === localPlayerId ? " (you)" : ""}</b><small>${player.host ? "Party host" : "Adventurer"}</small></span><span class="member-health"><i style="width:${Math.max(0, (player.hp / MAX_HEALTH) * 100)}%"></i></span></div>`
+      `<div class="party-member"><span class="member-avatar">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><span class="member-info"><b>${escapeHtml(player.name)}${player.id === localPlayerId ? " (you)" : ""}</b><small>${player.host ? "Party host" : "Adventurer"} · Level ${player.level || 1}</small></span><span class="member-health"><i style="width:${Math.max(0, (player.hp / maxHealth(player)) * 100)}%"></i></span></div>`
     ).join("") : '<div class="empty-party">No adventurers yet</div>';
+    renderCharacter(me);
+  }
+
+  function renderCharacter(player) {
+    const points = player?.attributePoints || 0;
+    byId("player-level").textContent = player ? String(player.level) : "—";
+    byId("attribute-points").textContent = String(points);
+    for (const attribute of ATTRIBUTE_KEYS) {
+      byId(`${attribute}-value`).textContent = player ? String(attributeValue(player, attribute)) : "1";
+    }
+
+    const needed = player ? experienceForNextLevel(player.level) : 100;
+    const experience = player?.experience || 0;
+    const progress = player ? Math.min(100, (experience / needed) * 100) : 0;
+    byId("experience-label").textContent = player ? `${experience} / ${needed} XP` : "— / —";
+    byId("experience-fill").style.width = `${progress}%`;
+    byId("experience-track").setAttribute("aria-valuemax", String(needed));
+    byId("experience-track").setAttribute("aria-valuenow", String(experience));
+    byId("attribute-note").textContent = !player
+      ? "Start or join a game to begin leveling."
+      : points
+        ? `Spend ${points} point${points === 1 ? "" : "s"} to improve an attribute.`
+        : `${needed - experience} XP until level ${player.level + 1}.`;
+    document.querySelectorAll(".attribute-button").forEach((button) => {
+      button.disabled = !player || points < 1;
+    });
   }
 
   function escapeHtml(value) {
@@ -744,7 +840,11 @@
         y: spawn.y,
         hp: MAX_HEALTH,
         color: COLORS[game.players.length % COLORS.length],
-        host: false
+        host: false,
+        level: 1,
+        experience: 0,
+        attributePoints: 0,
+        attributes: { might: 1, vitality: 1, agility: 1 }
       };
       peer.playerId = id;
       game.players.push(player);
@@ -753,6 +853,11 @@
       showToast(`${player.name} joined the party`);
     } else if (message.type === "action" && peer.playerId && validAction(message.action)) {
       pendingActions.set(peer.playerId, message.action);
+    } else if (message.type === "allocate" && peer.playerId && ATTRIBUTE_KEYS.includes(message.attribute)) {
+      if (assignAttribute(peer.playerId, message.attribute)) {
+        render();
+        broadcast({ type: "state", state: game });
+      }
     }
   }
 
@@ -940,6 +1045,9 @@
     byId("apply-answer-button").addEventListener("click", applyAnswer);
     byId("copy-invite-button").addEventListener("click", copyInvite);
     byId("copy-reply-button").addEventListener("click", copyReply);
+    document.querySelectorAll(".attribute-button").forEach((button) => {
+      button.addEventListener("click", () => requestAttribute(button.dataset.attribute));
+    });
 
     window.addEventListener("keydown", (event) => {
       if (event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;

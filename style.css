@@ -158,6 +158,22 @@ canvas { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixe
 .small-button.subdued:hover { background: #344135; }
 .micro-copy, .session-note { margin: 8px 0 0; color: #849186; font-size: 10px; line-height: 1.5; }
 .session-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2b372e; }
+.point-badge { padding: 4px 6px; border: 1px solid #46573b; border-radius: 3px; color: #b6d88c; background: #222c1e; font: 8px "DM Mono", monospace; letter-spacing: .06em; white-space: nowrap; }
+.point-badge b { color: #e5f6cf; font-size: 10px; }
+.xp-heading { display: flex; justify-content: space-between; margin: 2px 0 6px; color: #9aa79b; font-size: 9px; }
+.xp-heading span:last-child { color: #d3ddd2; font-family: "DM Mono", monospace; }
+.xp-track { height: 5px; overflow: hidden; border-radius: 5px; background: #344037; }
+.xp-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #91bd5c, #c0e987); transition: width .2s ease-out; }
+.attribute-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+.attribute-row { display: grid; grid-template-columns: minmax(0, 1fr) 20px 27px; align-items: center; gap: 8px; }
+.attribute-row b { display: block; color: #dce5dc; font-size: 10px; font-weight: 600; }
+.attribute-row small { display: block; margin-top: 2px; color: #879489; font-size: 8px; }
+.attribute-row strong { color: #d9e3d7; font: 11px "DM Mono", monospace; text-align: center; }
+.attribute-button { width: 27px; height: 25px; padding: 0; border: 1px solid #506442; border-radius: 4px; color: #c9e6a5; background: #283522; font-size: 16px; line-height: 1; }
+.attribute-button:hover:not(:disabled) { border-color: #91b56a; color: #efffdb; background: #34452b; }
+.attribute-button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.attribute-button:disabled { cursor: not-allowed; opacity: .38; }
+.attribute-note { margin: 10px 0 0; color: #829087; font-size: 9px; line-height: 1.4; }
 .live-label { display: flex; align-items: center; gap: 5px; padding-top: 2px; color: #9aa69c; font: 8px "DM Mono", monospace; letter-spacing: .1em; }
 .live-label i { width: 6px; height: 6px; border-radius: 50%; background: #617064; }
 .live-label i.online { background: var(--green); box-shadow: 0 0 8px #9edb6480; }
