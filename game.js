@@ -6,9 +6,9 @@
   const TILE_SIZE = 32;
   const MAX_HEALTH = 5;
   const MONSTERS = {
-    slime: { name: "Moss slime", hp: 2, damage: 1, color: "#9bc866", glyph: "●", range: 7, step: 2 },
-    skeleton: { name: "Bone walker", hp: 3, damage: 1, color: "#ddd5b9", glyph: "♟", range: 9, step: 1 },
-    wraith: { name: "Gloom wraith", hp: 2, damage: 2, color: "#b5a0e8", glyph: "◆", range: 11, step: 1 }
+    slime: { name: "Moss slime", hp: 2, damage: 1, color: "#9bc866", range: 7, step: 2 },
+    skeleton: { name: "Bone walker", hp: 3, damage: 1, color: "#ddd5b9", range: 9, step: 1 },
+    wraith: { name: "Gloom wraith", hp: 2, damage: 2, color: "#b5a0e8", range: 11, step: 1 }
   };
   const COLORS = ["#b4e17c", "#e3bd72", "#8bc4e7", "#d5a5df", "#e78f82", "#86d3b2"];
   const canvas = document.querySelector("#game");
@@ -320,45 +320,311 @@
       const y = (monster.y - cameraY + 0.5) * TILE_SIZE;
       if (x < -TILE_SIZE || y < -TILE_SIZE || x > canvas.width + TILE_SIZE || y > canvas.height + TILE_SIZE) continue;
       const stats = MONSTERS[monster.kind];
-      ctx.beginPath();
-      ctx.fillStyle = "#0e140f";
-      ctx.ellipse(x, y + 7, 10, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "21px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = stats.color;
-      ctx.fillText(stats.glyph, x, y);
-      drawHealthDots(x, y + 13, monster.hp, stats.hp, "#e29c7b");
+      drawMonsterSprite(monster, x, y, stats);
+      drawHealthDots(x, y + 14, monster.hp, stats.hp, stats.color);
     }
     for (const player of game.players) {
       const x = (player.x - cameraX + 0.5) * TILE_SIZE;
       const y = (player.y - cameraY + 0.5) * TILE_SIZE;
       if (x < -TILE_SIZE || y < -TILE_SIZE || x > canvas.width + TILE_SIZE || y > canvas.height + TILE_SIZE) continue;
-      ctx.beginPath();
-      ctx.fillStyle = "#101611";
-      ctx.ellipse(x, y + 8, 11, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.fillStyle = player.color;
-      ctx.arc(x, y, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1c281f";
-      ctx.font = "bold 11px 'DM Sans', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(player.name.slice(0, 1).toUpperCase(), x, y + 0.5);
-      ctx.fillStyle = "#dce8d9";
-      ctx.font = "9px 'DM Sans', sans-serif";
-      ctx.fillText(player.name, x, y - 16);
-      if (player.id === localPlayerId) {
-        ctx.beginPath();
-        ctx.strokeStyle = "rgba(180, 225, 124, .62)";
-        ctx.lineWidth = 1;
-        ctx.arc(x, y, 12, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      drawPlayerSprite(player, x, y, player.id === localPlayerId);
     }
+  }
+
+  function drawMonsterSprite(monster, x, y, stats) {
+    ctx.save();
+    const float = Math.sin(game.tick * 0.18 + Number(monster.id.slice(1)) * 0.8) * 1.1;
+    ctx.translate(x, y + float);
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(7, 11, 8, .72)";
+    ctx.ellipse(0, 9 - float, 10, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (monster.kind === "slime") {
+      drawSlime(stats.color);
+    } else if (monster.kind === "skeleton") {
+      drawSkeleton(stats.color);
+    } else {
+      drawWraith(stats.color);
+    }
+    ctx.restore();
+  }
+
+  function drawSlime(color) {
+    const body = ctx.createLinearGradient(0, -11, 0, 9);
+    body.addColorStop(0, "#d0ee8a");
+    body.addColorStop(0.35, color);
+    body.addColorStop(1, "#527d3e");
+    ctx.beginPath();
+    ctx.moveTo(-11, 7);
+    ctx.bezierCurveTo(-14, 3, -11, -7, -5, -8);
+    ctx.quadraticCurveTo(-1, -13, 4, -8);
+    ctx.bezierCurveTo(11, -7, 13, 1, 10, 7);
+    ctx.quadraticCurveTo(1, 11, -7, 9);
+    ctx.closePath();
+    ctx.fillStyle = body;
+    ctx.strokeStyle = "#2b4730";
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-7, -4);
+    ctx.quadraticCurveTo(-3, -8, 1, -7);
+    ctx.strokeStyle = "rgba(238, 255, 187, .72)";
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.fillStyle = "#193326";
+    ctx.beginPath();
+    ctx.ellipse(-4, -1, 1.5, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(4, -1, 1.5, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e9f9bd";
+    ctx.fillRect(-4.5, -1.5, 1, 1);
+    ctx.fillRect(3.5, -1.5, 1, 1);
+    ctx.beginPath();
+    ctx.moveTo(-2, 4);
+    ctx.quadraticCurveTo(0, 5.5, 2, 4);
+    ctx.strokeStyle = "#36532f";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.quadraticCurveTo(1, -14, 5, -13);
+    ctx.quadraticCurveTo(4, -9, 0, -9);
+    ctx.fillStyle = "#b7df71";
+    ctx.fill();
+  }
+
+  function drawSkeleton(color) {
+    const bone = (x1, y1, x2, y2) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#514734";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = "#c5b999";
+      ctx.arc(x2, y2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    bone(-4, 3, -6, 10);
+    bone(4, 3, 6, 10);
+    bone(-5, -3, -9, 1);
+    bone(5, -3, 9, 1);
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
+    ctx.lineTo(0, 7);
+    ctx.strokeStyle = "#554936";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    for (let rib = 0; rib < 3; rib += 1) {
+      ctx.beginPath();
+      ctx.moveTo(-4, rib * 3);
+      ctx.quadraticCurveTo(0, rib * 3 + 3, 4, rib * 3);
+      ctx.strokeStyle = "#8f8263";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.ellipse(0, -7, 7, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#ddd5b9";
+    ctx.strokeStyle = "#514734";
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-2.7, -7, 1.8, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(2.7, -7, 1.8, 2.2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#403829";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.lineTo(-1, -3);
+    ctx.lineTo(1, -3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-3, -1);
+    ctx.lineTo(3, -1);
+    ctx.strokeStyle = "#8e8162";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function drawWraith(color) {
+    const robe = ctx.createLinearGradient(-8, -13, 8, 11);
+    robe.addColorStop(0, "#dfd3ff");
+    robe.addColorStop(0.32, color);
+    robe.addColorStop(1, "#594789");
+    ctx.beginPath();
+    ctx.moveTo(-7, -7);
+    ctx.quadraticCurveTo(-10, -12, -3, -14);
+    ctx.quadraticCurveTo(4, -16, 8, -9);
+    ctx.quadraticCurveTo(11, -4, 8, 2);
+    ctx.lineTo(10, 8);
+    ctx.quadraticCurveTo(6, 6, 3, 10);
+    ctx.quadraticCurveTo(0, 6, -3, 10);
+    ctx.quadraticCurveTo(-6, 6, -10, 8);
+    ctx.lineTo(-8, 1);
+    ctx.quadraticCurveTo(-11, -3, -7, -7);
+    ctx.closePath();
+    ctx.fillStyle = robe;
+    ctx.strokeStyle = "#413657";
+    ctx.lineWidth = 1.8;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 5.7, 5.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#201a31";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(-2.2, -6, 1.1, 1.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(2.2, -6, 1.1, 1.4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#b8fbf2";
+    ctx.shadowColor = "#91f4e8";
+    ctx.shadowBlur = 5;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(-8, -2);
+    ctx.quadraticCurveTo(-12, 1, -10, 4);
+    ctx.moveTo(8, -1);
+    ctx.quadraticCurveTo(12, 2, 10, 5);
+    ctx.strokeStyle = "rgba(199, 183, 255, .75)";
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function drawPlayerSprite(player, x, y, isLocal) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(7, 11, 8, .78)";
+    ctx.ellipse(0, 10, 11, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isLocal) {
+      ctx.beginPath();
+      ctx.ellipse(0, 5, 14, 7, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(180, 225, 124, .68)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#263127";
+    ctx.strokeStyle = "#172019";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-5, 2);
+    ctx.lineTo(5, 2);
+    ctx.lineTo(6, 10);
+    ctx.lineTo(1, 10);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(-2, 10);
+    ctx.lineTo(-6, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.quadraticCurveTo(9, -9, 8, -2);
+    ctx.lineTo(11, 8);
+    ctx.lineTo(4, 7);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(-4, 7);
+    ctx.lineTo(-11, 8);
+    ctx.lineTo(-8, -2);
+    ctx.quadraticCurveTo(-9, -9, 0, -10);
+    ctx.closePath();
+    ctx.fillStyle = player.color;
+    ctx.strokeStyle = "#202a21";
+    ctx.lineWidth = 1.7;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -7);
+    ctx.lineTo(0, 7);
+    ctx.strokeStyle = "rgba(255, 255, 255, .28)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#d8bc8d";
+    ctx.fillRect(-4, 3, 8, 2);
+    ctx.fillStyle = "#f0d7a8";
+    ctx.fillRect(-1, 3, 2, 2);
+
+    ctx.beginPath();
+    ctx.moveTo(-6, -9);
+    ctx.quadraticCurveTo(-6, -15, 0, -15);
+    ctx.quadraticCurveTo(7, -14, 7, -8);
+    ctx.lineTo(4, -5);
+    ctx.lineTo(-4, -5);
+    ctx.closePath();
+    ctx.fillStyle = player.color;
+    ctx.strokeStyle = "#202a21";
+    ctx.lineWidth = 1.4;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -7, 4.5, 4.8, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#e7c99b";
+    ctx.fill();
+    ctx.fillStyle = "#573d31";
+    ctx.beginPath();
+    ctx.moveTo(-4, -9);
+    ctx.quadraticCurveTo(0, -12, 4, -9);
+    ctx.lineTo(2, -7);
+    ctx.lineTo(-2, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#273023";
+    ctx.fillRect(-2.5, -7, 1, 1);
+    ctx.fillRect(1.5, -7, 1, 1);
+
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(11, -5);
+    ctx.strokeStyle = "#5b422b";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(10, -5);
+    ctx.lineTo(15, -12);
+    ctx.lineTo(14, -5);
+    ctx.lineTo(11, -3);
+    ctx.closePath();
+    ctx.fillStyle = "#dce8de";
+    ctx.strokeStyle = "#657873";
+    ctx.lineWidth = 1;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "9px 'DM Sans', sans-serif";
+    const nameWidth = Math.max(25, ctx.measureText(player.name).width + 10);
+    ctx.fillStyle = "rgba(12, 17, 13, .92)";
+    ctx.fillRect(-nameWidth / 2, -31, nameWidth, 13);
+    ctx.strokeStyle = isLocal ? "#7f9b5b" : "#536054";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-nameWidth / 2, -31, nameWidth, 13);
+    ctx.fillStyle = "#e8eee7";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(player.name, 0, -24.5);
+    ctx.restore();
   }
 
   function drawHealthDots(x, y, health, max, color) {
