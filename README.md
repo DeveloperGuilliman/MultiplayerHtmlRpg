@@ -6,8 +6,9 @@ Dungeon Together is a small, browser-based cooperative dungeon RPG. Explore a pr
 
 - 40 × 40 tile dungeon with a camera centered on your character
 - Three enemy types: moss slimes, bone walkers, and gloom wraiths
-- Real-time play with synchronized 500 ms game ticks
+- Real-time play with synchronized 200 ms game ticks
 - Host-authoritative game simulation shared over WebRTC data channels
+- Hideable right-side menus for a wider game view
 - No build step, dependencies, accounts, or application server
 
 ## Run the game
@@ -35,7 +36,8 @@ Each player needs a separate invite. The invite/reply exchange is manual WebRTC 
 | --- | --- |
 | **W A S D** or **arrow keys** | Move one tile on the next game tick |
 | **Space** | Attack an adjacent monster |
+| **Hide menu / Show menu** button | Toggle the right-side panels |
 
 ## How multiplayer works
 
-The host's browser owns the game state and advances the world every 500 ms. Guests send their actions to the host, and the host broadcasts the authoritative state to all connected players. Monster movement, combat, and player movement are resolved by the host, keeping the party synchronized.
+The host's browser owns the game state and advances the world every 200 ms. Guests send their actions to the host, and the host broadcasts the authoritative state to all connected players. Monster movement, combat, and player movement are resolved by the host, keeping the party synchronized.

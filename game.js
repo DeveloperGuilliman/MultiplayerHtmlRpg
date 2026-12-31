@@ -2,7 +2,7 @@
 
 (() => {
   const MAP_SIZE = 40;
-  const TICK_MS = 500;
+  const TICK_MS = 200;
   const TILE_SIZE = 32;
   const MAX_HEALTH = 5;
   const MONSTERS = {
@@ -918,6 +918,13 @@
   }
 
   function setupEvents() {
+    byId("sidebar-toggle").addEventListener("click", () => {
+      const collapsed = document.querySelector(".layout").classList.toggle("sidebar-hidden");
+      const button = byId("sidebar-toggle");
+      button.setAttribute("aria-expanded", String(!collapsed));
+      button.setAttribute("aria-label", collapsed ? "Show right menu" : "Hide right menu");
+      byId("sidebar-toggle-label").textContent = collapsed ? "Show menu" : "Hide menu";
+    });
     byId("start-button").addEventListener("click", createInvite);
     byId("new-invite-button").addEventListener("click", createInvite);
     byId("join-toggle").addEventListener("click", () => {
