@@ -15,17 +15,11 @@
           <span class="brand-mark">✦</span>
           <span>DUNGEON <b>TOGETHER</b></span>
         </a>
-        <div class="top-actions">
-          <div class="top-status">
-            <span class="status-dot" id="status-dot"></span>
-            <span id="connection-status">Not connected</span>
-            <span class="divider"></span>
-            <span class="tick-label">TICK <b id="tick-count">0000</b></span>
-          </div>
-          <button class="menu-toggle" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Hide right menu">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
-            <span id="sidebar-toggle-label">Hide menu</span>
-          </button>
+        <div class="top-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="connection-status">Not connected</span>
+          <span class="divider"></span>
+          <span class="tick-label">TICK <b id="tick-count">0000</b></span>
         </div>
       </header>
 
@@ -66,92 +60,116 @@
         </div>
       </section>
 
-      <aside class="sidebar" id="sidebar">
+      <aside class="sidebar">
         <section class="panel session-panel">
           <div class="panel-heading">
             <div><p class="eyebrow">MULTIPLAYER</p><h2>Party session</h2></div>
-            <span class="session-badge" id="role-badge">OFFLINE</span>
+            <div class="panel-heading-actions">
+              <span class="session-badge" id="role-badge">OFFLINE</span>
+              <button class="panel-toggle" type="button" aria-controls="session-panel-content" aria-expanded="true" aria-label="Collapse Party session" title="Collapse Party session" data-panel-name="Party session">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+            </div>
           </div>
-          <label class="field-label" for="player-name">YOUR NAME</label>
-          <input id="player-name" class="text-field" maxlength="18" value="Adventurer" autocomplete="nickname">
+          <div class="panel-content" id="session-panel-content">
+            <label class="field-label" for="player-name">YOUR NAME</label>
+            <input id="player-name" class="text-field" maxlength="18" value="Adventurer" autocomplete="nickname">
 
-          <div class="session-actions">
-            <button class="secondary-button" id="join-toggle">Join a friend's game</button>
-          </div>
+            <div class="session-actions">
+              <button class="secondary-button" id="join-toggle">Join a friend's game</button>
+            </div>
 
-          <div class="session-flow hidden" id="join-flow">
-            <div id="join-input-step">
-              <label class="field-label" for="offer-input">INVITE LINK OR CODE</label>
-              <textarea id="offer-input" class="code-field" rows="3" placeholder="Paste the invite link from your friend"></textarea>
-              <button class="small-button" id="make-answer-button">Join game</button>
+            <div class="session-flow hidden" id="join-flow">
+              <div id="join-input-step">
+                <label class="field-label" for="offer-input">INVITE LINK OR CODE</label>
+                <textarea id="offer-input" class="code-field" rows="3" placeholder="Paste the invite link from your friend"></textarea>
+                <button class="small-button" id="make-answer-button">Join game</button>
+              </div>
+              <div class="session-flow hidden" id="join-reply-flow">
+                <label class="field-label" for="reply-output">SEND THIS REPLY TO YOUR FRIEND</label>
+                <textarea id="reply-output" class="code-field" rows="3" readonly></textarea>
+                <button class="small-button" id="copy-reply-button">Copy reply code</button>
+              </div>
             </div>
-            <div class="session-flow hidden" id="join-reply-flow">
-              <label class="field-label" for="reply-output">SEND THIS REPLY TO YOUR FRIEND</label>
-              <textarea id="reply-output" class="code-field" rows="3" readonly></textarea>
-              <button class="small-button" id="copy-reply-button">Copy reply code</button>
+            <div class="session-flow hidden" id="answer-flow">
+              <label class="field-label" for="answer-input">PLAYER REPLY CODE</label>
+              <textarea id="answer-input" class="code-field" rows="3" placeholder="Paste your friend's reply code"></textarea>
+              <button class="small-button" id="apply-answer-button">Connect player</button>
             </div>
-          </div>
-          <div class="session-flow hidden" id="answer-flow">
-            <label class="field-label" for="answer-input">PLAYER REPLY CODE</label>
-            <textarea id="answer-input" class="code-field" rows="3" placeholder="Paste your friend's reply code"></textarea>
-            <button class="small-button" id="apply-answer-button">Connect player</button>
-          </div>
-          <div class="session-flow hidden" id="invite-flow">
-            <label class="field-label" for="invite-output">INVITE LINK</label>
-            <textarea id="invite-output" class="code-field" rows="3" readonly placeholder="Start a game to create an invite"></textarea>
-            <div class="button-row">
-              <button class="small-button" id="copy-invite-button">Copy invite link</button>
-              <button class="small-button subdued" id="new-invite-button">Invite another</button>
+            <div class="session-flow hidden" id="invite-flow">
+              <label class="field-label" for="invite-output">INVITE LINK</label>
+              <textarea id="invite-output" class="code-field" rows="3" readonly placeholder="Start a game to create an invite"></textarea>
+              <div class="button-row">
+                <button class="small-button" id="copy-invite-button">Copy invite link</button>
+                <button class="small-button subdued" id="new-invite-button">Invite another</button>
+              </div>
+              <p class="micro-copy">Friends open the link, then send their reply code back here.</p>
             </div>
-            <p class="micro-copy">Friends open the link, then send their reply code back here.</p>
+            <div class="session-note" id="session-note">No accounts needed. The host shares a link; friends send one short reply code.</div>
           </div>
-          <div class="session-note" id="session-note">No accounts needed. The host shares a link; friends send one short reply code.</div>
         </section>
 
         <section class="panel character-panel">
           <div class="panel-heading compact">
             <div><p class="eyebrow">YOUR ADVENTURER</p><h2>Level <span id="player-level">—</span></h2></div>
-            <span class="point-badge"><b id="attribute-points">0</b> POINTS</span>
-          </div>
-          <div class="xp-heading"><span>Experience</span><span id="experience-label">— / —</span></div>
-          <div class="xp-track" id="experience-track" role="progressbar" aria-label="Experience progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="xp-fill" id="experience-fill"></div>
-          </div>
-          <div class="attribute-list">
-            <div class="attribute-row">
-              <div><b>Might</b><small>+1 attack damage per point</small></div>
-              <strong id="might-value">1</strong>
-              <button class="attribute-button" type="button" data-attribute="might" aria-label="Spend a point on Might" disabled>+</button>
-            </div>
-            <div class="attribute-row">
-              <div><b>Vitality</b><small>+2 max health per point</small></div>
-              <strong id="vitality-value">1</strong>
-              <button class="attribute-button" type="button" data-attribute="vitality" aria-label="Spend a point on Vitality" disabled>+</button>
-            </div>
-            <div class="attribute-row">
-              <div><b>Agility</b><small>+10% dodge chance per point, max 50%</small></div>
-              <strong id="agility-value">1</strong>
-              <button class="attribute-button" type="button" data-attribute="agility" aria-label="Spend a point on Agility" disabled>+</button>
+            <div class="panel-heading-actions">
+              <span class="point-badge"><b id="attribute-points">0</b> POINTS</span>
+              <button class="panel-toggle" type="button" aria-controls="character-panel-content" aria-expanded="true" aria-label="Collapse Your Adventurer" title="Collapse Your Adventurer" data-panel-name="Your Adventurer">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
             </div>
           </div>
-          <p class="attribute-note" id="attribute-note">Defeat monsters to earn experience and level up.</p>
+          <div class="panel-content" id="character-panel-content">
+            <div class="xp-heading"><span>Experience</span><span id="experience-label">— / —</span></div>
+            <div class="xp-track" id="experience-track" role="progressbar" aria-label="Experience progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="xp-fill" id="experience-fill"></div>
+            </div>
+            <div class="attribute-list">
+              <div class="attribute-row">
+                <div><b>Might</b><small>+1 attack damage per point</small></div>
+                <strong id="might-value">1</strong>
+                <button class="attribute-button" type="button" data-attribute="might" aria-label="Spend a point on Might" disabled>+</button>
+              </div>
+              <div class="attribute-row">
+                <div><b>Vitality</b><small>+2 max health per point</small></div>
+                <strong id="vitality-value">1</strong>
+                <button class="attribute-button" type="button" data-attribute="vitality" aria-label="Spend a point on Vitality" disabled>+</button>
+              </div>
+              <div class="attribute-row">
+                <div><b>Agility</b><small>+10% dodge chance per point, max 50%</small></div>
+                <strong id="agility-value">1</strong>
+                <button class="attribute-button" type="button" data-attribute="agility" aria-label="Spend a point on Agility" disabled>+</button>
+              </div>
+            </div>
+            <p class="attribute-note" id="attribute-note">Defeat monsters to earn experience and level up.</p>
+          </div>
         </section>
 
         <section class="panel party-panel">
           <div class="panel-heading compact">
             <div><p class="eyebrow">IN THE DUNGEON</p><h2>Party <span id="party-count">0</span></h2></div>
-            <span class="live-label"><i></i> LIVE</span>
+            <div class="panel-heading-actions">
+              <span class="live-label"><i></i> LIVE</span>
+              <button class="panel-toggle" type="button" aria-controls="party-panel-content" aria-expanded="true" aria-label="Collapse Party" title="Collapse Party" data-panel-name="Party">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="party-members" id="party-members">
-            <div class="empty-party">No adventurers yet</div>
+          <div class="panel-content" id="party-panel-content">
+            <div class="party-members" id="party-members">
+              <div class="empty-party">No adventurers yet</div>
+            </div>
           </div>
         </section>
 
         <section class="panel bestiary-panel">
           <div class="panel-heading compact">
             <div><p class="eyebrow">THREATS BELOW</p><h2>Bestiary</h2></div>
+            <button class="panel-toggle" type="button" aria-controls="bestiary-panel-content" aria-expanded="true" aria-label="Collapse Bestiary" title="Collapse Bestiary" data-panel-name="Bestiary">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </button>
           </div>
-          <div class="bestiary-list">
+          <div class="panel-content bestiary-list" id="bestiary-panel-content">
             <div class="creature-row"><span class="creature-icon slime-icon">●</span><div><b>Moss slime</b><small>Slow · 2 HP</small></div><span class="creature-count" id="slime-count">0</span></div>
             <div class="creature-row"><span class="creature-icon skeleton-icon">♙</span><div><b>Bone walker</b><small>Stubborn · 3 HP</small></div><span class="creature-count" id="skeleton-count">0</span></div>
             <div class="creature-row"><span class="creature-icon wraith-icon">◈</span><div><b>Gloom wraith</b><small>Swift · 2 HP</small></div><span class="creature-count" id="wraith-count">0</span></div>

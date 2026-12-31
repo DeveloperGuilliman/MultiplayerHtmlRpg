@@ -1023,12 +1023,17 @@
   }
 
   function setupEvents() {
-    byId("sidebar-toggle").addEventListener("click", () => {
-      const collapsed = document.querySelector(".layout").classList.toggle("sidebar-hidden");
-      const button = byId("sidebar-toggle");
-      button.setAttribute("aria-expanded", String(!collapsed));
-      button.setAttribute("aria-label", collapsed ? "Show right menu" : "Hide right menu");
-      byId("sidebar-toggle-label").textContent = collapsed ? "Show menu" : "Hide menu";
+    document.querySelectorAll(".panel-toggle").forEach((button) => {
+      const content = byId(button.getAttribute("aria-controls"));
+      button.addEventListener("click", () => {
+        const expanded = button.getAttribute("aria-expanded") === "true";
+        const label = `${expanded ? "Expand" : "Collapse"} ${button.dataset.panelName}`;
+        button.setAttribute("aria-expanded", String(!expanded));
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        content.hidden = expanded;
+        button.closest(".panel").classList.toggle("panel-collapsed", expanded);
+      });
     });
     byId("start-button").addEventListener("click", createInvite);
     byId("new-invite-button").addEventListener("click", createInvite);

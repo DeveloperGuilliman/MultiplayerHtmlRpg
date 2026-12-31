@@ -9,7 +9,7 @@ Dungeon Together is a small, browser-based cooperative dungeon RPG. Explore a pr
 - Real-time play with synchronized 200 ms game ticks
 - Earn experience, level up, and improve player attributes
 - Host-authoritative game simulation shared over WebRTC data channels
-- Hideable right-side menus for a wider game view
+- Independently collapsible right-side panels
 - No build step, dependencies, accounts, or application server
 
 ## Run the game
@@ -37,7 +37,7 @@ Each player needs a separate invite. The invite/reply exchange is manual WebRTC 
 | --- | --- |
 | **W A S D** or **arrow keys** | Move one tile on the next game tick |
 | **Space** | Attack an adjacent monster |
-| **Hide menu / Show menu** button | Toggle the right-side panels |
+| Panel chevron buttons | Collapse or expand each right-side panel independently |
 
 ## Experience and attributes
 
