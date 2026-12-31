@@ -22,6 +22,10 @@ Visit `http://localhost:8000`. WebRTC generally requires HTTPS outside localhost
 
 The invite/reply exchange is manual WebRTC signaling; no accounts or application server are used. A public STUN server helps peers establish direct connections, but some restrictive networks require a TURN relay and may not connect. Keep invite and reply codes private while connecting.
 
+## Publish with GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` deploys the repository root whenever a commit is pushed to `main`. Enable it once in the repository's **Settings → Pages → Build and deployment → Source** by selecting **GitHub Actions**. The site will then be available at `https://developerguilliman.github.io/MultiplayerHtmlRpg/` after the workflow completes.
+
 ## Controls
 
 - **W A S D** or **arrow keys**: move one tile (takes effect on the next 500 ms host tick).
