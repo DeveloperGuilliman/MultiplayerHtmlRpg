@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111713">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>Dungeon Together</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="layout">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Dungeon Together home">
+          <span class="brand-mark">✦</span>
+          <span>DUNGEON <b>TOGETHER</b></span>
+        </a>
+        <div class="top-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="connection-status">Not connected</span>
+          <span class="divider"></span>
+          <span class="tick-label">TICK <b id="tick-count">0000</b></span>
+        </div>
+      </header>
+
+      <section class="game-shell">
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow">CO-OP ADVENTURE · FLOOR 01</p>
+            <h1>The Mossen Deep</h1>
+          </div>
+          <div class="party" id="party-list" aria-label="Party members"></div>
+        </div>
+
+        <div class="game-frame">
+          <canvas id="game" width="960" height="640" aria-label="Dungeon game board"></canvas>
+          <div class="welcome-overlay" id="welcome-overlay">
+            <div class="welcome-card">
+              <span class="welcome-icon">⚔</span>
+              <p class="eyebrow">YOUR PARTY AWAITS</p>
+              <h2>Descend together.</h2>
+              <p>Start a new dungeon as host, or join a friend's session with their invite code.</p>
+              <button class="primary-button" id="start-button">Start a new game <span>→</span></button>
+            </div>
+          </div>
+          <div class="game-toast" id="game-toast" aria-live="polite"></div>
+          <div class="frame-caption"><span>THE MOSSEN DEEP</span><span>40 × 40</span></div>
+        </div>
+
+        <div class="game-footer">
+          <div class="health-block">
+            <div class="footer-label">YOUR VITALS <span id="health-value">— / —</span></div>
+            <div class="health-track"><div class="health-fill" id="health-fill"></div></div>
+          </div>
+          <div class="controls-hint">
+            <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+            <span>Move</span><span class="hint-gap"></span><span class="keycap wide">SPACE</span><span>Attack</span>
+          </div>
+          <div class="enemy-count"><span class="enemy-mark">◆</span><span><b id="enemy-count">—</b> creatures remain</span></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel session-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">MULTIPLAYER</p><h2>Party session</h2></div>
+            <span class="session-badge" id="role-badge">OFFLINE</span>
+          </div>
+          <label class="field-label" for="player-name">YOUR NAME</label>
+          <input id="player-name" class="text-field" maxlength="18" value="Adventurer" autocomplete="nickname">
+
+          <div class="session-actions">
+            <button class="secondary-button" id="host-button">Create session</button>
+            <button class="secondary-button" id="join-toggle">Join session</button>
+          </div>
+
+          <div class="session-flow hidden" id="join-flow">
+            <label class="field-label" for="offer-input">HOST INVITE CODE</label>
+            <textarea id="offer-input" class="code-field" rows="3" placeholder="Paste the host's invite code here"></textarea>
+            <button class="small-button" id="make-answer-button">Create reply code</button>
+          </div>
+          <div class="session-flow hidden" id="answer-flow">
+            <label class="field-label" for="answer-input">REPLY CODE FROM PLAYER</label>
+            <textarea id="answer-input" class="code-field" rows="3" placeholder="Paste the player's reply code here"></textarea>
+            <button class="small-button" id="apply-answer-button">Connect player</button>
+          </div>
+          <div class="session-flow hidden" id="invite-flow">
+            <label class="field-label" for="invite-output">YOUR INVITE CODE</label>
+            <textarea id="invite-output" class="code-field" rows="3" readonly placeholder="Create a session to generate an invite"></textarea>
+            <div class="button-row">
+              <button class="small-button" id="copy-invite-button">Copy invite</button>
+              <button class="small-button subdued" id="new-invite-button">New invite</button>
+            </div>
+            <p class="micro-copy">Send this code to a friend. They'll send you a reply code to connect.</p>
+          </div>
+          <div class="session-note" id="session-note">One player hosts and shares invite codes. No account or game server needed.</div>
+        </section>
+
+        <section class="panel party-panel">
+          <div class="panel-heading compact">
+            <div><p class="eyebrow">IN THE DUNGEON</p><h2>Party <span id="party-count">0</span></h2></div>
+            <span class="live-label"><i></i> LIVE</span>
+          </div>
+          <div class="party-members" id="party-members">
+            <div class="empty-party">No adventurers yet</div>
+          </div>
+        </section>
+
+        <section class="panel bestiary-panel">
+          <div class="panel-heading compact">
+            <div><p class="eyebrow">THREATS BELOW</p><h2>Bestiary</h2></div>
+          </div>
+          <div class="bestiary-list">
+            <div class="creature-row"><span class="creature-icon slime-icon">●</span><div><b>Moss slime</b><small>Slow · 2 HP</small></div><span class="creature-count" id="slime-count">0</span></div>
+            <div class="creature-row"><span class="creature-icon skeleton-icon">♙</span><div><b>Bone walker</b><small>Stubborn · 3 HP</small></div><span class="creature-count" id="skeleton-count">0</span></div>
+            <div class="creature-row"><span class="creature-icon wraith-icon">◈</span><div><b>Gloom wraith</b><small>Swift · 2 HP</small></div><span class="creature-count" id="wraith-count">0</span></div>
+          </div>
+        </section>
+
+        <div class="sidebar-foot">A SHARED ADVENTURE <span>✦</span> BUILT FOR THE BRAVE</div>
+      </aside>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
