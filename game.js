@@ -17,11 +17,14 @@
   const ui = {
     overlay: byId("welcome-overlay"),
     joinFlow: byId("join-flow"),
+    joinInputStep: byId("join-input-step"),
+    joinReplyFlow: byId("join-reply-flow"),
     answerFlow: byId("answer-flow"),
     inviteFlow: byId("invite-flow"),
     offerInput: byId("offer-input"),
     answerInput: byId("answer-input"),
     inviteOutput: byId("invite-output"),
+    replyOutput: byId("reply-output"),
     name: byId("player-name"),
     note: byId("session-note"),
     toast: byId("game-toast")
@@ -413,6 +416,7 @@
     byId("role-badge").textContent = role;
     byId("role-badge").classList.toggle("active", connected);
     document.querySelector(".live-label i").classList.toggle("online", connected);
+    byId("join-toggle").hidden = role !== "OFFLINE";
   }
 
   function getPeer(peerId, role) {
@@ -544,7 +548,7 @@
       ui.inviteFlow.classList.remove("hidden");
       ui.joinFlow.classList.add("hidden");
       setConnectionStatus(true, "Hosting locally", "HOST");
-      ui.note.textContent = "Your browser is hosting. Create a fresh invite code for each player.";
+      ui.note.textContent = "Your game is ready. Share the invite link with a friend.";
     }
     const peerId = `guest-${Date.now()}-${randomInt(100000)}`;
     const peer = getPeer(peerId, "host");
@@ -553,19 +557,33 @@
     const offer = await peer.connection.createOffer();
     await peer.connection.setLocalDescription(offer);
     await waitForIceGathering(peer.connection);
-    ui.inviteOutput.value = JSON.stringify({ peerId, description: peer.connection.localDescription });
+    const inviteUrl = new URL(window.location.href);
+    inviteUrl.hash = `join=${JSON.stringify({ peerId, description: peer.connection.localDescription })}`;
+    ui.inviteOutput.value = inviteUrl.toString();
     ui.inviteFlow.classList.remove("hidden");
     ui.answerFlow.classList.remove("hidden");
-    ui.note.textContent = "Send the invite code to a friend, then paste their reply code below.";
+    ui.note.textContent = "Invite link ready. Your friend can open it directly.";
+  }
+
+  function parseInvite(value) {
+    let payload = value.trim();
+    if (/^https?:\/\//i.test(payload)) {
+      const inviteUrl = new URL(payload);
+      if (!inviteUrl.hash.startsWith("#join=")) throw new Error("Missing invite data");
+      payload = decodeURIComponent(inviteUrl.hash.slice("#join=".length));
+    } else if (payload.startsWith("#join=")) {
+      payload = decodeURIComponent(payload.slice("#join=".length));
+    }
+    return JSON.parse(payload);
   }
 
   async function createAnswer() {
     let invite;
     try {
-      invite = JSON.parse(ui.offerInput.value.trim());
+      invite = parseInvite(ui.offerInput.value);
       if (!invite?.peerId || invite.description?.type !== "offer") throw new Error("invalid");
     } catch {
-      ui.note.textContent = "That invite code isn't valid. Paste the complete code from the host.";
+      ui.note.textContent = "That invite isn't valid. Paste the full link or code from your friend.";
       return;
     }
     const peer = getPeer(invite.peerId, "guest");
@@ -574,10 +592,12 @@
       const answer = await peer.connection.createAnswer();
       await peer.connection.setLocalDescription(answer);
       await waitForIceGathering(peer.connection);
-      ui.answerInput.value = JSON.stringify({ peerId: invite.peerId, description: peer.connection.localDescription });
-      ui.answerFlow.classList.remove("hidden");
+      ui.replyOutput.value = JSON.stringify({ peerId: invite.peerId, description: peer.connection.localDescription });
+      ui.joinInputStep.classList.add("hidden");
+      ui.joinReplyFlow.classList.remove("hidden");
       ui.inviteFlow.classList.add("hidden");
-      ui.note.textContent = "Send this reply code back to the host. The game begins when they connect you.";
+      ui.overlay.classList.add("hidden");
+      ui.note.textContent = "Reply code ready. Send it back to your friend to finish joining.";
       setConnectionStatus(false, "Waiting for host", "JOINING");
     } catch (error) {
       peers.delete(invite.peerId);
@@ -611,36 +631,42 @@
     if (!ui.inviteOutput.value) return;
     try {
       await navigator.clipboard.writeText(ui.inviteOutput.value);
-      ui.note.textContent = "Invite copied. Send it to a friend to play together.";
+      ui.note.textContent = "Invite link copied. Send it to a friend to play together.";
     } catch {
       ui.inviteOutput.select();
       document.execCommand("copy");
-      ui.note.textContent = "Invite code selected. Copy it and send it to a friend.";
+      ui.note.textContent = "Invite link selected. Copy it and send it to a friend.";
+    }
+  }
+
+  async function copyReply() {
+    if (!ui.replyOutput.value) return;
+    try {
+      await navigator.clipboard.writeText(ui.replyOutput.value);
+      ui.note.textContent = "Reply code copied. Send it back to the host.";
+    } catch {
+      ui.replyOutput.select();
+      document.execCommand("copy");
+      ui.note.textContent = "Reply code selected. Copy it and send it to the host.";
     }
   }
 
   function setupEvents() {
-    byId("start-button").addEventListener("click", () => {
-      isHost = true;
-      startGame(ui.name.value);
-      ui.answerFlow.classList.remove("hidden");
-      ui.inviteFlow.classList.remove("hidden");
-      setConnectionStatus(true, "Hosting locally", "HOST");
-      ui.note.textContent = "Your browser is hosting. Create a fresh invite code for each player.";
-      createInvite();
-    });
-    byId("host-button").addEventListener("click", createInvite);
+    byId("start-button").addEventListener("click", createInvite);
     byId("new-invite-button").addEventListener("click", createInvite);
     byId("join-toggle").addEventListener("click", () => {
       isHost = false;
-      ui.joinFlow.classList.toggle("hidden");
+      ui.joinFlow.classList.remove("hidden");
+      ui.joinInputStep.classList.remove("hidden");
+      ui.joinReplyFlow.classList.add("hidden");
       ui.answerFlow.classList.add("hidden");
       ui.inviteFlow.classList.add("hidden");
-      ui.note.textContent = "Paste the host's invite code. You'll reply with a code for them to connect.";
+      ui.note.textContent = "Paste your friend's invite link. If they sent you a link, it may already be filled in.";
     });
     byId("make-answer-button").addEventListener("click", createAnswer);
     byId("apply-answer-button").addEventListener("click", applyAnswer);
     byId("copy-invite-button").addEventListener("click", copyInvite);
+    byId("copy-reply-button").addEventListener("click", copyReply);
 
     window.addEventListener("keydown", (event) => {
       if (event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
@@ -664,6 +690,17 @@
     drawMap();
     renderHud();
     setupEvents();
+    if (window.location.hash.startsWith("#join=")) {
+      isHost = false;
+      ui.joinFlow.classList.remove("hidden");
+      ui.joinInputStep.classList.add("hidden");
+      ui.joinReplyFlow.classList.remove("hidden");
+      ui.overlay.classList.add("hidden");
+      ui.offerInput.value = window.location.href;
+      ui.note.textContent = "Invite link opened. Preparing your reply code…";
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      createAnswer();
+    }
   }
 
   initialize();

@@ -14,13 +14,12 @@ Visit `http://localhost:8000`. WebRTC generally requires HTTPS outside localhost
 
 ## Play together
 
-1. The host clicks **Start a new game**. A new invite code is created for the first player.
-2. The host copies and sends the invite code to a friend.
-3. The friend clicks **Join session**, pastes the invite, and selects **Create reply code**.
-4. The friend sends the reply code to the host, who pastes it into **Reply code from player** and selects **Connect player**.
-5. To invite more players, the host selects **New invite** and repeats the exchange.
+1. The host clicks **Start a new game**, then **Copy invite link** and sends the link to a friend.
+2. The friend opens the link. Their reply code is prepared automatically; they copy it and send it back.
+3. The host pastes that reply code and clicks **Connect player**.
+4. For another player, the host clicks **Invite another** and repeats the exchange.
 
-The invite/reply exchange is manual WebRTC signaling; no accounts or application server are used. A public STUN server helps peers establish direct connections, but some restrictive networks require a TURN relay and may not connect. Keep invite and reply codes private while connecting.
+Invite links open directly; the host only needs to paste the short reply code. No accounts or application server are used. A public STUN server helps peers establish direct connections, but some restrictive networks require a TURN relay and may not connect. Keep invite links and reply codes private while connecting.
 
 ## Publish with GitHub Pages
 
